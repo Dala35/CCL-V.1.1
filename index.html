@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCL | Plataforma Afrokódica</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+@keyframes spinSlow { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+.animate-spin-slow{animation:spinSlow 12s linear infinite}
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-thumb{background:#334155;border-radius:4px}
+</style>
+</head>
+
+<body class="bg-slate-950 text-slate-200">
+<div id="root"></div>
+
+<script type="text/babel">
+const {useState,useEffect} = React;
+
+/* ================= CONFIG GLOBAL ================= */
+const EXHIBITION_MODE = "PUBLICO"; // ESCOLAS | PUBLICO | FORMACAO
+
+const logMetric = (key) => {
+  const data = JSON.parse(localStorage.getItem("CCL_METRICS")||"{}");
+  data[key]=(data[key]||0)+1;
+  localStorage.setItem("CCL_METRICS",JSON.stringify(data));
+};
+
+/* ================= ICONS ================= */
+const Icon=({name,size=24,className=""})=>{
+ useEffect(()=>lucide.createIcons(),[]);
+ return <i data-lucide={name} width={size} height={size} className={className}></i>
+};
+
+/* ================= DATA ================= */
+const interfaces=[
+{ id:1,title:"Ciência Viva Angola",subtitle:"Saberes & Física",icon:"atom",
+descJunior:"O som dos tambores e a ciência do ritmo.",
+descSenior:"Ondas sonoras, ressonância e física cultural.",
+type:"Mesa Interativa"},
+{ id:2,title:"Ecosistemas",subtitle:"Ambiente Vivo",icon:"globe",
+descJunior:"A natureza reage às escolhas.",
+descSenior:"Ecologia, clima e impacto humano.",
+type:"Simulação"},
+{ id:3,title:"Invenções Africanas",subtitle:"Engenharia",icon:"wrench",
+descJunior:"Criar, montar e testar.",
+descSenior:"Mecânica clássica e inovação africana.",
+type:"Maker"},
+{ id:4,title:"Corpo Humano",subtitle:"Saúde",icon:"activity",
+descJunior:"Como o corpo se protege.",
+descSenior:"Fisiologia e saúde pública.",
+type:"AR"},
+{ id:5,title:"Química Invisível",subtitle:"Dia a Dia",icon:"flask-conical",
+descJunior:"Misturas seguras.",
+descSenior:"Reações químicas e segurança.",
+type:"Laboratório"},
+{ id:6,title:"Planetário",subtitle:"Cosmos Africano",icon:"star",
+descJunior:"Histórias do céu.",
+descSenior:"Astrofísica e mitologia.",
+type:"Domo"},
+{ id:7,title:"IA & Ética",subtitle:"Tecnologia",icon:"brain",
+descJunior:"Computadores aprendem.",
+descSenior:"Algoritmos, ética e sociedade.",
+type:"Painel"},
+{ id:8,title:"Jogos Científicos",subtitle:"Aprender Jogando",icon:"gamepad-2",
+descJunior:"Desafios divertidos.",
+descSenior:"Resolução de problemas.",
+type:"Jogos"},
+{ id:9,title:"Guia Pessoal",subtitle:"Visita Digital",icon:"smartphone",
+descJunior:"Leva a ciência contigo.",
+descSenior:"Extensão cognitiva digital.",
+type:"Mobile"},
+{ id:10,title:"Ciência & Arte",subtitle:"Som e Luz",icon:"music",
+descJunior:"Ver o som.",
+descSenior:"Acústica, óptica e arte.",
+type:"Instalação"}
+];
+
+/* ================= COMPONENTS ================= */
+const Attract=({onWake})=>(
+<div onClick={onWake} className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950 cursor-pointer">
+<div className="text-center space-y-6">
+<div className="animate-spin-slow border-2 border-cyan-500 p-6 rounded-full">
+<Icon name="atom" size={80} className="text-cyan-400"/>
+</div>
+<h1 className="text-7xl font-black bg-gradient-to-r from-cyan-400 to-purple-500 text-transparent bg-clip-text">CCL</h1>
+<p className="uppercase tracking-widest text-slate-400">Centro de Ciências de Luanda</p>
+<span className="px-6 py-2 border border-white/20 rounded-full">Toque para iniciar</span>
+</div>
+</div>
+);
+
+const Detail=({item,onClose,visitor})=>{
+useEffect(()=>logMetric(item.title),[]);
+const desc = visitor==="JUNIOR"?item.descJunior:item.descSenior;
+
+return(
+<div className="fixed inset-0 bg-black/80 z-40 flex items-center justify-center p-4">
+<div className="bg-slate-900 max-w-3xl w-full rounded-2xl p-6 border border-slate-700">
+<button onClick={onClose} className="float-right">✕</button>
+<h2 className="text-3xl font-black">{item.title}</h2>
+<p className="text-slate-400 mt-2">{desc}</p>
+
+<div className="mt-6 flex gap-3 flex-wrap">
+<span className="px-3 py-1 border rounded text-xs">{item.type}</span>
+<span className="px-3 py-1 border rounded text-xs">Modo: {EXHIBITION_MODE}</span>
+</div>
+
+<button
+onClick={()=>alert("Resumo pedagógico gerado (simulação segura).")}
+className="mt-6 w-full bg-cyan-500 text-black font-bold py-2 rounded">
+Exportar Resumo Educativo
+</button>
+</div>
+</div>
+);
+};
+
+const Dashboard=({onSelect})=>(
+<div className="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+{interfaces.map(i=>(
+<div key={i.id}
+onClick={()=>onSelect(i)}
+className="p-5 bg-slate-900 border border-slate-800 rounded-xl cursor-pointer hover:border-cyan-400 transition">
+<div className="flex justify-between">
+<Icon name={i.icon} className="text-cyan-400"/>
+<span className="text-xs opacity-50">Mod {i.id}</span>
+</div>
+<h3 className="mt-4 font-bold">{i.title}</h3>
+<p className="text-xs text-slate-400">{i.subtitle}</p>
+</div>
+))}
+</div>
+);
+
+/* ================= APP ================= */
+const App=()=>{
+const [idle,setIdle]=useState(true);
+const [selected,setSelected]=useState(null);
+const [visitor,setVisitor]=useState("SENIOR");
+
+useEffect(()=>{
+let t;
+const reset=()=>{
+clearTimeout(t);
+t=setTimeout(()=>{setIdle(true);setSelected(null)},120000);
+};
+["click","mousemove","touchstart","keydown"].forEach(e=>window.addEventListener(e,reset));
+return()=>["click","mousemove","touchstart","keydown"].forEach(e=>window.removeEventListener(e,reset));
+},[]);
+
+return(
+<div>
+{idle && <Attract onWake={()=>setIdle(false)}/>}
+
+{!idle && (
+<>
+<header className="p-4 flex justify-between items-center border-b border-slate-800">
+<div className="font-black">CCL · Afrokódica</div>
+<div className="flex gap-3">
+<button onClick={()=>setVisitor(v=>v==="SENIOR"?"JUNIOR":"SENIOR")}
+className="px-3 py-1 border rounded text-xs">
+Visitante: {visitor}
+</button>
+</div>
+</header>
+
+<Dashboard onSelect={setSelected}/>
+
+<footer className="p-4 text-center text-xs text-slate-500 border-t border-slate-800">
+Interface experimental desenvolvida como proposta educativa para o Centro de Ciências de Luanda · Afrokódica
+</footer>
+</>
+)}
+
+{selected && <Detail item={selected} visitor={visitor} onClose={()=>setSelected(null)}/>}
+</div>
+);
+};
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
